@@ -1,0 +1,6 @@
+# File privati: non caricarli su un repository pubblico
+*.ino
+*.keystore
+app/src/main/assets/
+build/
+.gradle/

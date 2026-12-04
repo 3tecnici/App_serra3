@@ -1,0 +1,12 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'it.serra.domotica'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'it.serra.domotica'
+        minSdk 24
+        targetSdk 34
+        versionCode 7
+        versionName '3.2'
+    }
+}

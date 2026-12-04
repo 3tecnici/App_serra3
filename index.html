@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08111a">
+<title>Serra</title>
+<style>
+/* ===== COLORI (cambia qui) ===== */
+:root{--bg:#08111a;--verde:#1fdc8f;--azzurro:#22cfe0;--testo:#eef6f6;--grigio:#8ea3a8;--vetro:#9fd0d014;--bordo:#bfe8e82b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0 auto;max-width:480px;min-height:100vh;padding:16px 16px 120px;font-family:Roboto,system-ui,sans-serif;color:var(--testo);background:var(--bg)}
+[hidden]{display:none!important}
+h1{text-align:center;font-weight:600;margin:8px 0 4px}
+h3{font-weight:500;margin:0;font-size:19px}
+small{color:var(--grigio)}
+.card{background:var(--vetro);border:1px solid var(--bordo);border-radius:22px;padding:14px;margin-top:14px;box-shadow:0 10px 30px #0006}
+.testa{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer}
+/* parametri */
+.param{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:9px;padding:13px 15px;border-radius:15px;background:#ffffff10;border:1px solid var(--bordo)}
+.freccia{color:var(--azzurro);font-size:20px}
+/* comandi */
+button,input{font:inherit;color:var(--testo)}
+button{cursor:pointer;border:1px solid var(--bordo);background:#ffffff10;border-radius:14px;padding:11px 15px}
+button:disabled{opacity:.4}
+input[type=text],input[type=password]{width:100%;margin-top:10px;padding:14px;border-radius:14px;background:#0d1b26;border:1px solid var(--bordo)}
+.pri{background:linear-gradient(135deg,#4cf5a6,#18b9a4);color:#04201a;border:0;font-weight:700;width:100%;margin-top:12px}
+.riga{display:flex;justify-content:space-between;align-items:center;padding:11px 2px}
+.sw{width:52px;height:29px;padding:0;border-radius:20px;background:#263744;position:relative;flex:none}
+.sw:after{content:"";position:absolute;width:23px;height:23px;border-radius:50%;background:#fff;top:2px;left:2px;transition:.2s}
+.sw.on{background:var(--verde);box-shadow:0 0 16px #1fdc8f77}.sw.on:after{left:25px}
+.pompa{background:#12805c2e;border-color:#3fe0a64d}
+.dentro{background:#ffffff0d;border:1px solid var(--bordo);border-radius:16px;padding:12px;margin-top:6px}
+.dentro button{padding:4px 13px;margin-left:5px}
+input[type=range]{width:100%;accent-color:var(--verde);margin-top:12px}
+/* salute */
+.anello{width:170px;height:170px;border-radius:50%;margin:20px auto;display:grid;place-items:center;filter:drop-shadow(0 0 14px #1fdc8f66)}
+.anello div{width:142px;height:142px;border-radius:50%;background:var(--bg);display:grid;place-content:center;text-align:center}
+.anello b{font-size:38px}
+svg{width:100%;display:block;margin-top:10px}
+.chip{padding:7px 13px;border-radius:20px;white-space:nowrap;font-size:13px}
+.chip.on{background:#1fdc8f33;border-color:var(--verde);color:var(--verde)}
+.chips{display:flex;gap:7px;overflow-x:auto;margin-top:12px}
+/* registro */
+.ev{position:relative;padding:0 0 16px 20px;margin-left:5px;border-left:1px solid var(--bordo);font-size:15px}
+.ev:before{content:"";position:absolute;left:-6px;top:4px;width:11px;height:11px;border-radius:50%;background:var(--c)}
+.ev span{color:var(--c);font-size:13px}
+/* finestre e menu */
+.velo{position:fixed;inset:0;background:#000b;display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.foglio{width:100%;max-width:480px;max-height:85vh;overflow:auto;background:#122530;border-radius:24px 24px 0 0;border:1px solid var(--bordo);padding:18px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;display:flex;justify-content:space-around;align-items:center;background:#101f29f2;border-radius:22px 22px 0 0;padding:8px 4px calc(12px + env(safe-area-inset-bottom))}
+nav button{background:none;border:0;color:var(--grigio);font-size:12px;padding:4px;min-width:62px}
+nav button b{display:block;font-size:21px;filter:grayscale(1)}
+nav button.on{color:var(--verde)}nav button.on b{filter:none}
+nav #piu{background:linear-gradient(135deg,#4cf5a6,#18b9a4);color:#04201a;font-size:30px;width:58px;height:58px;min-width:58px;border-radius:18px;margin-top:-30px;box-shadow:0 0 22px #1fdc8f88}
+#stato{text-align:center;font-size:13px;color:var(--grigio);min-height:18px}
+#msg{color:#ffbd73;min-height:20px;margin-top:10px;text-align:center}
+</style>
+</head>
+<body>
+
+<!-- ===== ACCESSO ===== -->
+<section id="auth">
+  <h1>🌿 Serra</h1><div style="text-align:center"><small>Controllo serra e salute della pianta</small></div>
+  <div class="card">
+    <div class="chips" style="justify-content:center">
+      <button class="chip" data-tipo="utente">👤 Utente</button>
+      <button class="chip" data-tipo="prog">💻 Programmatore</button>
+    </div>
+    <input id="us" type="text" placeholder="Nome utente" autocapitalize="none" maxlength="20">
+    <input id="pw" type="password" placeholder="Password">
+    <button class="pri" id="entra">Accedi</button>
+    <button id="nuovo" style="width:100%;margin-top:10px"></button>
+    <div id="msg"></div>
+  </div>
+</section>
+
+<section id="app" hidden>
+  <h1>Serra</h1><div id="stato">Connessione…</div>
+
+  <!-- ===== HOME: CONTROLLO SERRA ===== -->
+  <div data-pag="home">
+    <div class="card">
+      <div class="testa" id="apriParam"><h3>Parametri Serra</h3><span id="segno">⌄</span></div>
+      <div id="listaParam"></div>
+      <button style="width:100%;margin-top:10px" data-storico="temp">📈 Storico rilevamenti</button>
+    </div>
+    <div class="card">
+      <h3>Controllo Relè</h3>
+      <div class="riga">Modo automatico<button class="sw" data-rele="v11" aria-label="Modo automatico"></button></div>
+      <div class="riga">Ventilazione<button class="sw" data-rele="v9" aria-label="Ventilazione"></button></div>
+      <div class="riga">Luci Crescita<button class="sw" data-rele="v10" aria-label="Luci crescita"></button></div>
+      <div class="card pompa">
+        <div class="riga">Pompa Irrigazione<button class="sw" data-rele="v8" aria-label="Pompa"></button></div>
+        <div class="dentro">
+          <div class="testa"><span>Durata impulso: <b id="sec"></b> sec</span><span style="white-space:nowrap"><button id="meno">−</button><button id="pieno">+</button></span></div>
+          <input id="durata" type="range" min="1" max="60">
+          <div class="testa"><small>1s</small><small>60s</small></div>
+        </div>
+        <small id="conto"></small>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PIANTE: SALUTE ===== -->
+  <div data-pag="piante" hidden>
+    <div class="anello" id="anello"><div><b id="punti">--</b><span id="giudizio"></span></div></div>
+    <div class="card" id="consigli"></div>
+    <div class="card" data-storico="umid"><h3>Umidità Substrato / Radici</h3><div id="g1"></div></div>
+    <div class="card" data-storico="salute"><h3>Indice di Salute</h3><div id="g2"></div></div>
+    <div class="card" id="note" hidden></div>
+    <p><small>La salute è una stima calcolata da terreno, temperatura e luce. Tocca un grafico per lo storico.</small></p>
+  </div>
+
+  <!-- ===== LOG DEV (solo programmatore) ===== -->
+  <div data-pag="log" hidden>
+    <div class="card"><h3>Log Attività Utenti</h3>
+      <small id="fonte"></small>
+      <div class="chips" id="tipiLog"></div><div class="chips" id="filtri"></div>
+      <div id="eventi" style="margin-top:16px"></div>
+    </div>
+    <button id="svuota" style="width:100%;margin-top:12px">Svuota registro</button>
+  </div>
+
+  <!-- ===== IMPOSTAZIONI ===== -->
+  <div data-pag="imp" hidden>
+    <div class="card"><h3>Profilo</h3><p id="chi"></p><button id="esci" style="width:100%">Esci</button></div>
+    <div id="soloDev">
+      <div class="card"><h3>Collegamento Blynk</h3><input id="token" type="password" placeholder="Auth Token Blynk"><button class="pri" id="salva">Salva token</button></div>
+      <div class="card"><h3>Utenti registrati</h3><div id="utenti"></div></div>
+    </div>
+  </div>
+
+  <nav>
+    <button data-vai="home"><b>🏠</b>Home</button>
+    <button data-vai="piante"><b>🪴</b>Piante</button>
+    <button id="piu" aria-label="Azioni rapide">+</button>
+    <button data-vai="log" id="navLog"><b>📟</b>Log Dev</button>
+    <button data-vai="imp"><b>⚙️</b>Impostazioni</button>
+  </nav>
+</section>
+
+<!-- ===== FINESTRA (storico e azioni rapide) ===== -->
+<div class="velo" id="velo" hidden><div class="foglio">
+  <div class="testa"><h3 id="titolo"></h3><button id="chiudi">✕</button></div><div id="corpo"></div>
+</div></div>
+
+<script>
+/* ===== REGISTRO CONDIVISO (Firebase): compila queste due righe ===== */
+const FIREBASE_DB  = 'https://serra-30a2e-default-rtdb.europe-west1.firebasedatabase.app';   // es. 'https://serra-xxxx-default-rtdb.europe-west1.firebasedatabase.app'
+const FIREBASE_KEY = 'AIzaSyDH2s9Q74P3tMOpJpWsHCXeNIq1Q5xrZo8';   // "Chiave API web" del progetto Firebase
+const EMAIL_DEV    = '3tecnici@serra.app';
+const $=i=>document.getElementById(i), tutti=s=>[...document.querySelectorAll(s)];
+const API='https://blynk.cloud/external/api/';
+// Account programmatore preimpostato (la password è salvata come impronta, non in chiaro)
+const DEV={n:'3Tecnici',r:'prog',s:'serra-dev-v1',h:'ed1425674bc49ca20d808954340aa649bb4bb04525d3a9ebad8bce0509608061'};
+
+/* ===== MEMORIA SUL TELEFONO ===== */
+const leggi=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const scrivi=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let utenti=leggi('users',[]).filter(u=>u.r!='prog'&&u.n.toLowerCase()!=DEV.n.toLowerCase());
+let registro=leggi('logs',[]), storico=leggi('storico',[]), note=leggi('note',[]), token=leggi('token',''), durata=leggi('durata',15);
+let io=null, tipo='utente', creando=false, dati={}, online=false, errori=0, blocco=0, fine=0, ultimoCmd={}, occupato=false;
+
+function el(tag,testo,classe){const e=document.createElement(tag);if(testo!=null)e.textContent=testo;if(classe)e.className=classe;return e}
+function annota(cat,azione,chi){
+  const e={t:Date.now(),chi:chi||io?.n||'?',cat,azione};
+  registro.unshift(e);registro=registro.slice(0,500);scrivi('logs',registro);
+  if(attivo){coda.push(e);coda=coda.slice(-500);scrivi('coda',coda);invia()}}
+
+/* ===== SINCRONIZZAZIONE REGISTRO ===== */
+const attivo=!!(FIREBASE_DB&&FIREBASE_KEY), BASE=FIREBASE_DB.replace(/\/+$/,'');
+let coda=leggi('coda',[]), chiaveDev=null, remoto=null, inviando=false, avviso='';
+async function invia(){                       // gli eventi senza rete restano in coda
+  if(!attivo||inviando)return;inviando=true;
+  try{while(coda.length){const e=coda[0];const r=await fetch(BASE+'/logs.json',{method:'POST',body:JSON.stringify(e)});
+    if(!r.ok)break;coda=coda.filter(x=>x!==e);scrivi('coda',coda)}}catch(e){}finally{inviando=false}}
+async function accediCloud(password){
+  if(!attivo)return;
+  try{const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+FIREBASE_KEY,
+      {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:EMAIL_DEV,password,returnSecureToken:true})});
+    if(!r.ok)throw 0;chiaveDev=(await r.json()).idToken;avviso='';await scarica()}
+  catch(e){avviso='⚠️ Accesso a Firebase non riuscito: vedi solo questo telefono';if(pagina=='log')disegnaLog()}}
+async function scarica(){
+  if(!chiaveDev||io?.r!='prog')return;
+  try{await invia();const r=await fetch(BASE+'/logs.json?orderBy=%22%24key%22&limitToLast=500&auth='+chiaveDev);
+    if(!r.ok)throw 0;const d=await r.json();if(!chiaveDev)return;remoto=Object.values(d||{}).sort((a,b)=>b.t-a.t);avviso=''}
+  catch(e){avviso='⚠️ Registro condiviso non aggiornato: controlla rete e regole, oppure esci e rientra'}
+  if(pagina=='log'&&io)disegnaLog()}
+
+/* ===== ACCESSO E PROFILI ===== */
+async function impronta(p,sale){const c=new TextEncoder(),k=await crypto.subtle.importKey('raw',c.encode(p),'PBKDF2',false,['deriveBits']);
+  const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:c.encode(sale),iterations:100000},k,256);
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const cerca=n=>utenti.find(u=>u.n.toLowerCase()==n.toLowerCase());
+function schermoAccesso(){
+  if(tipo=='prog')creando=false;
+  tutti('[data-tipo]').forEach(b=>b.classList.toggle('on',b.dataset.tipo==tipo));
+  $('entra').textContent=creando?'Crea profilo utente':'Accedi';
+  $('nuovo').textContent=creando?'Ho già un profilo':'Crea un profilo utente';
+  $('nuovo').hidden=tipo=='prog';$('msg').textContent='';
+}
+tutti('[data-tipo]').forEach(b=>b.onclick=()=>{tipo=b.dataset.tipo;schermoAccesso()});
+$('nuovo').onclick=()=>{creando=!creando;schermoAccesso()};
+function rifiuta(testo,n){$('msg').textContent=testo;annota('accesso','Accesso fallito',n||'?');if(++errori>=5){errori=0;blocco=Date.now()+30000}}
+$('entra').onclick=async()=>{
+  const n=$('us').value.trim(),p=$('pw').value;
+  if(Date.now()<blocco)return $('msg').textContent='Troppi tentativi: attendi 30 secondi';
+  $('entra').disabled=true;
+  try{
+    if(creando){
+      if(!/^[\w.-]{3,20}$/.test(n))return $('msg').textContent='Nome: 3-20 lettere o numeri, senza spazi';
+      if(p.length<6)return $('msg').textContent='Password: almeno 6 caratteri';
+      if(cerca(n)||n.toLowerCase()==DEV.n.toLowerCase())return $('msg').textContent='Nome non disponibile';
+      const s=String(crypto.getRandomValues(new Uint32Array(4)));
+      const u={n,r:'utente',s,h:await impronta(p,s)};utenti.push(u);scrivi('users',utenti);annota('accesso','Profilo creato',n);dentro(u);
+    }else{
+      const u=tipo=='prog'?(n==DEV.n?DEV:null):cerca(n);
+      if(!u||await impronta(p,u.s)!=u.h)return rifiuta('Nome o password errati',n.slice(0,20));
+      dentro(u);if(u.r=='prog')accediCloud(p);
+    }
+  }finally{$('entra').disabled=false}
+};
+function dentro(u){io=u;errori=0;creando=false;annota('accesso','Accesso all\'app');$('us').value=$('pw').value='';
+  $('auth').hidden=true;$('app').hidden=false;$('navLog').hidden=$('soloDev').hidden=u.r!='prog';
+  $('chi').textContent=u.n+' · '+(u.r=='prog'?'Programmatore':'Utente');vai('home');aggiorna()}
+$('esci').onclick=()=>{annota('accesso','Uscita');io=null;chiaveDev=remoto=null;avviso='';chiudi();for(const i of ['eventi','utenti','filtri'])$(i).textContent='';$('token').value='';
+  $('app').hidden=true;$('auth').hidden=false;schermoAccesso()};
+
+/* ===== NAVIGAZIONE ===== */
+let pagina='home';
+function vai(p){if((p=='log')&&io.r!='prog')return;pagina=p;
+  tutti('[data-pag]').forEach(e=>e.hidden=e.dataset.pag!=p);tutti('[data-vai]').forEach(b=>b.classList.toggle('on',b.dataset.vai==p));
+  if(p=='log'){disegnaLog();scarica()}if(p=='imp'&&io.r=='prog'){$('token').value=token;disegnaUtenti()}mostra();scrollTo(0,0)}
+tutti('[data-vai]').forEach(b=>b.onclick=()=>vai(b.dataset.vai));
+$('apriParam').onclick=()=>{$('listaParam').hidden=!$('listaParam').hidden;$('segno').textContent=$('listaParam').hidden?'›':'⌄'};
+
+/* ===== SALUTE DELLA PIANTA ===== */
+const limita=x=>Math.max(0,Math.min(100,x));
+const umidita=raw=>Math.round(limita(100-raw/10.23));          // sensore: valore alto = terreno secco
+function salute(d){
+  const t=Number(d.v0),raw=Number(d.v7),l=Number(d.v3);if([d.v0,d.v7,d.v3].some(x=>x==null))return null;
+  const terreno=raw>=700?limita(100-(raw-650)/3):raw<250?limita(40+raw*.24):100;
+  const temp=t<18?limita(100-(18-t)*8):t>28?limita(100-(t-28)*8):100;
+  const luce=l>=50?100:limita(l*2);
+  return {tot:Math.round(terreno*.5+temp*.3+luce*.2),terreno,temp,luce};
+}
+
+/* ===== GRAFICI ===== */
+const SERIE={temp:['Temperatura','°C',p=>p.t,'#ffb35c'],umid:['Umidità terreno','%',p=>p.u,'#1fdc8f'],luce:['Luce','',p=>p.l,'#ffe066'],
+             acqua:['Acqua serbatoio','',p=>p.a,'#4ca8ff'],salute:['Salute','%',p=>p.s,'#22cfe0']};
+function grafico(k,punti){
+  const [,unita,f,col]=SERIE[k],v=punti.map(f).filter(x=>x!=null);
+  const box=el('div');if(v.length<2){box.append(el('small','Servono almeno due rilevamenti.'));return box}
+  const min=Math.min(...v),max=Math.max(...v),amp=max-min||1;
+  const xy=v.map((y,i)=>(i/(v.length-1)*300).toFixed(1)+','+(105-(y-min)/amp*90).toFixed(1)).join(' ');
+  box.innerHTML=`<svg viewBox="0 0 300 115"><defs><linearGradient id="f${k}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${col}" stop-opacity=".7"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><polygon points="0,115 ${xy} 300,115" fill="url(#f${k})"/><polyline points="${xy}" fill="none" stroke="${col}" stroke-width="2.5"/></svg>`;
+  box.append(el('small',`Min ${+min.toFixed(1)}${unita} · Max ${+max.toFixed(1)}${unita} · Ultimo ${+v.at(-1).toFixed(1)}${unita}`));return box;
+}
+function apri(titolo){$('titolo').textContent=titolo;$('corpo').textContent='';$('velo').hidden=false}
+function chiudi(){$('velo').hidden=true;$('corpo').textContent=''}
+$('chiudi').onclick=chiudi;$('velo').onclick=e=>{if(e.target==$('velo'))chiudi()};
+function apriStorico(k){
+  apri('Storico Rilevamenti');const barra=el('div',null,'chips'),area=el('div');$('corpo').append(barra,area);
+  const scegli=x=>{[...barra.children].forEach(b=>b.classList.toggle('on',b.dataset.k==x));area.textContent='';area.append(grafico(x,storico));
+    storico.slice(-30).reverse().forEach(p=>{const r=el('div',null,'riga');r.append(el('small',new Date(p.quando).toLocaleString('it-IT')),el('span',(SERIE[x][2](p)??'--')+SERIE[x][1]));area.append(r)})};
+  Object.keys(SERIE).forEach(x=>{const b=el('button',SERIE[x][0],'chip');b.dataset.k=x;b.onclick=()=>scegli(x);barra.append(b)});scegli(k);
+}
+tutti('[data-storico]').forEach(e=>e.onclick=()=>apriStorico(e.dataset.storico));
+
+/* ===== SCHERMATE ===== */
+function mostra(){
+  if(!io)return;
+  const u=dati.v7==null?null:umidita(dati.v7);
+  const righe=[['Temperatura',dati.v0==null?'--':Number(dati.v0).toFixed(1)+'°C','t'],['Umidità terreno',u==null?'--':u+'%','u'],
+    ['Luce',dati.v3??'--','l'],['Acqua serbatoio',dati.v4??dati.v2??'--','a']];
+  $('listaParam').textContent='';
+  righe.forEach(([nome,val,c])=>{const a=storico.at(-1)?.[c],b=storico.at(-2)?.[c],r=el('div',null,'param');
+    r.append(el('span',nome+': '+val),el('span',a>b?'↗':a<b?'↘':'→','freccia'));r.onclick=()=>apriStorico({t:'temp',u:'umid',l:'luce',a:'acqua'}[c]);$('listaParam').append(r)});
+  tutti('[data-rele]').forEach(b=>{b.classList.toggle('on',Number(dati[b.dataset.rele])==1);b.disabled=!online||occupato});
+  const s=salute(dati),p=s?s.tot:0;
+  $('anello').style.background=`conic-gradient(var(--verde) ${p*3.6}deg,#1d3a38 0)`;
+  $('punti').textContent=s?p+'%':'--';$('giudizio').textContent=!s?'In attesa dati':p>=85?'Ottima salute':p>=65?'Buona':p>=40?'Da controllare':'In sofferenza';
+  const c=$('consigli');c.textContent='';c.append(el('h3','Come sta la pianta'));
+  if(s){[['💧 Terreno',s.terreno,Number(dati.v7)>=700?'secco, serve acqua':Number(dati.v7)<250?'molto bagnato':'umidità adeguata'],
+         ['🌡️ Temperatura',s.temp,dati.v0<18?'troppo bassa':dati.v0>28?'troppo alta':'ideale'],
+         ['☀️ Luce',s.luce,dati.v3<50?'scarsa':'sufficiente']].forEach(([n,v,t])=>{const r=el('div',null,'riga');r.append(el('span',n+': '+t),el('b',Math.round(v)+'%'));c.append(r)});
+    if(!online)c.append(el('small','Serra offline: ultimi valori conosciuti.'))}
+  for(const [id,k] of [['g1','umid'],['g2','salute']]){$(id).textContent='';$(id).append(grafico(k,storico.slice(-60)))}
+  $('note').hidden=!note.length;$('note').textContent='';$('note').append(el('h3','Diario della pianta'));
+  note.slice(0,5).forEach(n=>{const r=el('div',null,'riga');r.append(el('span',n.testo),el('small',new Date(n.t).toLocaleDateString('it-IT')));$('note').append(r)});
+}
+
+/* ===== BLYNK ===== */
+async function chiama(percorso,q=''){const r=await fetch(API+percorso+'?token='+encodeURIComponent(token)+q,{cache:'no-store'});if(!r.ok)throw Error(r.status);return r.text()}
+function salvaRilevamento(){
+  const ultimo=storico.at(-1);if(!online||dati.v0==null||dati.v7==null||(ultimo&&Date.now()-ultimo.quando<180000))return;
+  const p={quando:Date.now(),t:+Number(dati.v0).toFixed(1),u:umidita(dati.v7),l:+dati.v3,a:+dati.v2,s:salute(dati)?.tot};
+  storico.push(p);storico=storico.slice(-1000);scrivi('storico',storico)}
+// Registra i cambi dei relè non causati da un comando appena dato da questo telefono
+function rilevaSistema(prima){for(const [k,n] of [['v8','Pompa'],['v9','Ventilazione'],['v10','Luci Crescita']]){
+  if(prima[k]==null||dati[k]==null||Number(prima[k])==Number(dati[k])||Date.now()-(ultimoCmd[k]||0)<15000)continue;
+  annota('rele',n+(Number(dati[k])?' ON':' OFF'),Number(dati.v11)?'Sistema Auto':'Sistema')}}
+async function aggiorna(){
+  if(!io)return;
+  if(!token){online=false;$('stato').textContent=io.r=='prog'?'Inserisci il token in Impostazioni':'App non configurata: chiedi al programmatore';return mostra()}
+  try{const [d,h]=await Promise.all([chiama('getAll'),chiama('isHardwareConnected')]);const prima=dati;
+    dati={};for(const [k,v] of Object.entries(JSON.parse(d)))dati[k.toLowerCase()]=v;
+    online=h.trim()=='true';$('stato').textContent=online?'🟢 Serra online':'🔴 Serra offline';rilevaSistema(prima);salvaRilevamento()}
+  catch(e){online=false;$('stato').textContent='⚠️ Errore di collegamento'}
+  mostra()}
+const NOMI={v8:'Pompa Irrigazione',v9:'Ventilazione',v10:'Luci Crescita',v11:'Modo automatico'};
+async function comando(pin,valore,secondi){
+  if(!online||occupato)return;occupato=true;mostra();
+  try{
+    if(pin=='v8'&&valore)await chiama('update','&v12='+secondi);   // prima la durata, poi l'accensione
+    ultimoCmd[pin]=ultimoCmd.v11=Date.now();if(pin=='v11')ultimoCmd.v8=ultimoCmd.v9=ultimoCmd.v10=Date.now();
+    await chiama('update','&'+pin+'='+valore);
+    annota('rele',NOMI[pin]+(valore?' ON':' OFF')+(pin=='v8'&&valore?` (${secondi}s)`:''));
+    if(pin=='v8'){ultimoCmd.v8=Date.now()+(valore?secondi*1000:0);fine=valore?Date.now()+secondi*1000:0}
+    dati[pin]=valore;if(pin!='v11')dati.v11=0;$('stato').textContent='Comando inviato';setTimeout(aggiorna,1500);
+  }catch(e){annota('rele','Comando fallito: '+NOMI[pin]);$('stato').textContent='⚠️ Comando non inviato'}
+  finally{occupato=false;mostra()}}
+tutti('[data-rele]').forEach(b=>b.onclick=()=>comando(b.dataset.rele,Number(dati[b.dataset.rele])?0:1,durata));
+
+/* ===== DURATA POMPA ===== */
+function imposta(s){durata=Math.max(1,Math.min(60,Math.round(s)||15));$('durata').value=durata;$('sec').textContent=durata;scrivi('durata',durata)}
+$('durata').oninput=e=>imposta(+e.target.value);$('meno').onclick=()=>imposta(durata-1||1);$('pieno').onclick=()=>imposta(durata+1);
+setInterval(()=>{const r=Math.ceil((fine-Date.now())/1000);$('conto').textContent=r>0?'Irrigazione in corso: circa '+r+' s':'';if(fine&&r<=0){fine=0;aggiorna()}},500);
+
+/* ===== TASTO + ===== */
+$('piu').onclick=()=>{
+  apri('Azioni rapide');const c=$('corpo');c.append(el('p','Irrigazione veloce'));const barra=el('div',null,'chips');
+  [3,5,10,20].forEach(s=>{const b=el('button',s+' sec','chip');b.disabled=!online;b.onclick=()=>{chiudi();comando('v8',1,s)};barra.append(b)});
+  const i=el('input');i.type='text';i.placeholder='Nota sulla pianta (es. nuove foglie)';i.maxLength=80;
+  const b=el('button','Aggiungi al diario','pri');b.onclick=()=>{if(!i.value.trim())return;note.unshift({t:Date.now(),testo:i.value.trim()});note=note.slice(0,100);scrivi('note',note);chiudi();vai('piante')};
+  c.append(barra,i,b)};
+
+/* ===== LOG E UTENTI (solo programmatore) ===== */
+let fCat='tutti',fChi='Tutti';
+function disegnaLog(){
+  if(io?.r!='prog')return;
+  const elenco=remoto||registro;
+  $('fonte').textContent=avviso||(remoto?'☁️ Tutti i dispositivi':'📱 Solo questo telefono');
+  const barra=(box,voci,attiva,scegli)=>{box.textContent='';voci.forEach(([k,n])=>{const b=el('button',n,'chip'+(k==attiva?' on':''));b.onclick=()=>{scegli(k);disegnaLog()};box.append(b)})};
+  barra($('tipiLog'),[['tutti','Tutto'],['accesso','Accessi'],['rele','Relè']],fCat,k=>fCat=k);
+  barra($('filtri'),['Tutti',...new Set(elenco.map(e=>e.chi))].map(n=>[n,n]),fChi,k=>fChi=k);
+  const box=$('eventi');box.textContent='';
+  elenco.filter(e=>(fCat=='tutti'||e.cat==fCat)&&(fChi=='Tutti'||e.chi==fChi)).forEach(e=>{
+    const d=el('div',null,'ev');d.style.setProperty('--c',e.chi.startsWith('Sistema')?'#5cb8ff':e.azione.includes('fallito')?'#ff7a7a':'#1fdc8f');
+    d.append(el('span',new Date(e.t).toLocaleString('it-IT')+' · '+e.chi),el('div',e.azione||e.evento));box.append(d)});
+  if(!box.children.length)box.append(el('small','Nessun evento'));
+}
+let confermaSvuota=false;
+$('svuota').onclick=async()=>{if(io?.r!='prog')return;
+  if(!confermaSvuota){confermaSvuota=true;$('svuota').textContent='Tocca ancora per confermare';setTimeout(()=>{confermaSvuota=false;$('svuota').textContent='Svuota registro'},4000);return}
+  confermaSvuota=false;$('svuota').textContent='Svuota registro';
+  if(chiaveDev){const r=await fetch(BASE+'/logs.json?auth='+chiaveDev,{method:'DELETE'}).catch(()=>null);
+    if(!r?.ok){avviso='⚠️ Registro condiviso non svuotato';return disegnaLog()}remoto=[];coda=[]}
+  registro=[];annota('accesso','Registro svuotato');fChi='Tutti';disegnaLog();setTimeout(scarica,800)};
+function disegnaUtenti(){const box=$('utenti');box.textContent='';if(!utenti.length)box.append(el('small','Nessun utente'));
+  utenti.forEach(u=>{const r=el('div',null,'riga'),b=el('button','Elimina');let ok=false;
+    b.onclick=()=>{if(!ok){ok=true;b.textContent='Conferma';return}utenti=utenti.filter(x=>x!=u);scrivi('users',utenti);annota('accesso','Eliminato profilo '+u.n);disegnaUtenti()};
+    r.append(el('span',u.n),b);box.append(r)})}
+$('salva').onclick=()=>{if(io?.r!='prog')return;token=$('token').value.trim();scrivi('token',token);annota('accesso','Token aggiornato');vai('home');aggiorna()};
+
+/* ===== AVVIO ===== */
+registro=registro.map(e=>e.azione?e:{...e,azione:e.evento,cat:'accesso'});
+imposta(durata);schermoAccesso();invia();setInterval(()=>{invia();if(pagina=='log')scarica()},15000);setInterval(()=>{if(!document.hidden&&!occupato)aggiorna()},5000);
+</script>
+</body>
+</html>

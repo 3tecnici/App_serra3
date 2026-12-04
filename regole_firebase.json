@@ -1,0 +1,17 @@
+{
+  "rules": {
+    "logs": {
+      ".read": "auth != null && auth.uid === 'INCOLLA_QUI_UID'",
+      ".write": "auth != null && auth.uid === 'INCOLLA_QUI_UID'",
+      "$id": {
+        ".write": "!data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['t','chi','cat','azione'])",
+        "t": { ".validate": "newData.isNumber()" },
+        "chi": { ".validate": "newData.isString() && newData.val().length <= 30" },
+        "cat": { ".validate": "newData.val() === 'accesso' || newData.val() === 'rele'" },
+        "azione": { ".validate": "newData.isString() && newData.val().length <= 120" },
+        "$altro": { ".validate": false }
+      }
+    }
+  }
+}
