@@ -1,16 +1,44 @@
 {
   "rules": {
+    "config": {
+      ".read": "auth != null && (auth.uid === 'NS7Q5fdnNpNPe8qXU1vhY9m174I2' || root.child('membri').child(auth.uid).exists())",
+      ".write": "auth != null && auth.uid === 'NS7Q5fdnNpNPe8qXU1vhY9m174I2'"
+    },
+    "membri": {
+      ".read": "auth != null && auth.uid === 'NS7Q5fdnNpNPe8qXU1vhY9m174I2'",
+      ".write": "auth != null && auth.uid === 'NS7Q5fdnNpNPe8qXU1vhY9m174I2'",
+      "$uid": { ".read": "auth != null && auth.uid === $uid" }
+    },
     "logs": {
-      ".read": "auth != null && auth.uid === 'INCOLLA_QUI_UID'",
-      ".write": "auth != null && auth.uid === 'INCOLLA_QUI_UID'",
+      ".read": "auth != null && auth.uid === 'NS7Q5fdnNpNPe8qXU1vhY9m174I2'",
+      ".write": "auth != null && auth.uid === 'NS7Q5fdnNpNPe8qXU1vhY9m174I2'",
       "$id": {
-        ".write": "!data.exists() && newData.exists()",
+        ".write": "!data.exists() && newData.exists() && ((auth != null && (auth.uid === 'NS7Q5fdnNpNPe8qXU1vhY9m174I2' || root.child('membri').child(auth.uid).exists())) || newData.child('azione').val() === 'Accesso fallito')",
         ".validate": "newData.hasChildren(['t','chi','cat','azione'])",
         "t": { ".validate": "newData.isNumber()" },
         "chi": { ".validate": "newData.isString() && newData.val().length <= 30" },
         "cat": { ".validate": "newData.val() === 'accesso' || newData.val() === 'rele'" },
         "azione": { ".validate": "newData.isString() && newData.val().length <= 120" },
         "$altro": { ".validate": false }
+      }
+    },
+    "ospiti": {
+      "$codice": {
+        ".read": "(auth != null && data.child('host').val() === auth.uid) || (data.child('creato').exists() && ((!data.child('inizio').exists() && now < data.child('creato').val() + 300000) || (data.child('inizio').exists() && now < data.child('inizio').val() + 120000)))",
+        ".write": "auth != null && (auth.uid === 'NS7Q5fdnNpNPe8qXU1vhY9m174I2' || root.child('membri').child(auth.uid).exists()) && ((!data.exists() && newData.child('host').val() === auth.uid) || data.child('host').val() === auth.uid)",
+        "inizio": {
+          ".write": "!data.exists() && data.parent().child('creato').exists() && now < data.parent().child('creato').val() + 300000",
+          ".validate": "newData.val() === now"
+        },
+        "comando": {
+          ".write": "data.parent().child('inizio').exists() && now < data.parent().child('inizio').val() + 120000",
+          ".validate": "newData.hasChildren(['id','pin','v','s'])",
+          "id": { ".validate": "newData.isNumber()" },
+          "pin": { ".validate": "newData.val() === 'v8' || newData.val() === 'v9' || newData.val() === 'v10'" },
+          "v": { ".validate": "newData.val() === 0 || newData.val() === 1" },
+          "s": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 15" },
+          "$altro": { ".validate": false }
+        }
       }
     }
   }
