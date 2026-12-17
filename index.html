@@ -87,6 +87,7 @@ select{font:inherit}canvas{display:block;margin:14px auto;background:#fff;border
       <div class="seg"><button id="mAuto">🤖 Automatico</button><button id="mMan">✋ Manuale</button></div>
       <div class="riga">Ventilazione<button class="sw" data-rele="v9" aria-label="Ventilazione"></button></div>
       <div class="riga">Luci Crescita<button class="sw" data-rele="v10" aria-label="Luci crescita"></button></div>
+      <div class="riga">Ante serra<button class="sw" data-rele="v13" aria-label="Ante serra"></button></div>
       <div class="card pompa">
         <div class="riga">Pompa Irrigazione <b id="statoPompa">--</b></div>
         <div class="dentro">
@@ -1586,14 +1587,14 @@ async function aggiorna(){
   if(!io)return;
   if(!token){online=false;$('stato').textContent=io.dev?'Salva il token in Impostazioni':'Serra non ancora configurata dal programmatore';return mostra()}
   try{const {n,h}=await leggiSerra();if(!io)return;const prima=dati;dati=n;online=h;$('stato').textContent=h?'🟢 Serra online':'🔴 Serra offline: controlla Arduino e Wi-Fi';
-    for(const [k,nome] of [['v8','Pompa'],['v9','Ventilazione'],['v10','Luci Crescita']])
+    for(const [k,nome] of [['v8','Pompa'],['v9','Ventilazione'],['v10','Luci Crescita'],['v13','Ante serra']])
       if(+n.v11==1&&+prima.v11==1&&prima[k]!=null&&n[k]!=null&&+prima[k]!=+n[k]&&Date.now()-(ultimoCmd[k]||0)>15000)annota('rele',nome+(+n[k]?' ON':' OFF'),'Sistema Auto');
     salvaRilevamento()}
   catch(e){online=false;$('stato').textContent='⚠️ Blynk non risponde: controlla internet o il token'}
   mostra()}
 
 /* ===== COMANDI ===== */
-const NOMI={v8:'Pompa Irrigazione',v9:'Ventilazione',v10:'Luci Crescita',v11:'Modo automatico'};
+const NOMI={v8:'Pompa Irrigazione',v9:'Ventilazione',v10:'Luci Crescita',v13:'Ante serra',v11:'Modo automatico'};
 async function confermaPompa(prima){                      // aspetta la risposta di Arduino (V14)
   for(let i=0;i<8;i++){await pausa(1000);try{const {n}=await leggiSerra();if(n.cmd!=null&&n.cmd!==prima)return n.esito}catch(e){}}
   return null}
@@ -1606,14 +1607,14 @@ async function comando(pin,valore,secondi,chi){
     if(pin=='v8'&&valore)try{await chiama('update','&v12='+secondi)}catch(e){avvisoV12=' (manca il datastream V12: durata 15 s)'}
     ultimoCmd[pin]=Date.now();if(pin=='v11')ultimoCmd.v8=ultimoCmd.v9=ultimoCmd.v10=Date.now();
     await chiama('update','&'+pin+'='+valore);
-    dati[pin]=valore;if(pin!='v11')dati.v11=0;
+    dati[pin]=valore;if(pin!='v11'&&pin!='v13')dati.v11=0;   // le ante: Arduino rimette da solo l'automatico
     if(pin=='v8'){
       $('esito').textContent='In attesa della conferma dalla serra…';
       const e=await confermaPompa(prima);
       testo=e=='ON'?'✅ Confermato: pompa accesa'+avvisoV12:e=='OFF'?'✅ Confermato: pompa spenta':e=='NOACQUA'?'⛔ Arduino ha bloccato la pompa: acqua bassa':'⚠️ Inviato, ma Arduino non conferma: carica il nuovo programma e crea il datastream V14';
       if(e=='NOACQUA')dati.v8=0;
       ultimoCmd.v8=Date.now()+(valore?secondi*1000:0);$('esito').textContent=testo}
-    annota('rele',NOMI[pin]+(valore?' ON':' OFF')+(pin=='v8'&&valore?` (${secondi}s)`:'')+(testo.startsWith('⛔')?' - bloccata':''),chi);
+    annota('rele',NOMI[pin]+(pin=='v13'?(valore?' APERTE':' CHIUSE'):valore?' ON':' OFF')+(pin=='v8'&&valore?` (${secondi}s)`:'')+(testo.startsWith('⛔')?' - bloccata':''),chi);
     setTimeout(aggiorna,1200);
   }catch(e){testo='⚠️ Comando non inviato: controlla il datastream '+pin.toUpperCase()+' su Blynk';if(pin=='v8')$('esito').textContent=testo;else $('stato').textContent=testo;annota('rele','Comando fallito: '+NOMI[pin],chi)}
   finally{occupato=false;mostra()}
